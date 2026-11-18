@@ -523,6 +523,12 @@ class Renderer {
       b.box.add(g.x1 - 0.07, hgt / 2, z, 0.14, hgt, 0.14, col);
       b.box.add(mid, hgt + 0.06, z, w, 0.14, 0.14, col, 0, 0.5);
       this.glass.add(mid, hgt / 2, z, w - 0.28, hgt, 0.06, col, 0, 0.6);
+      // At the opening fork, show the outcome above the lane the squad occupies.
+      if (sim.L.n === 1 && sim.t > 0 && g.s === sim.gates[0].s &&
+          sim.x >= g.x0 && sim.x < g.x1 && (g.kind === 'add' || g.kind === 'mul')) {
+        tags.push({ x: mid, y: hgt + 0.65, z, str: sim.count + ' → ' + sim.countAfterGate(g.kind, g.val),
+          size: 0.82, fill: '#baffdc' });
+      }
       if (!locked) this.glow.add(mid, 0.04, z, w * 0.6, 0.9, 0, 0, col, 0.3, 1); // pool of light on the road
       tags.push({ x: mid, y: hgt * 0.55, z, str: gateLabel(g), size: g.lane ? 0.62 : g.kind === 'add' || g.kind === 'mul' ? 1.0 : 0.56, fill: locked ? '#d5d9e4' : '#ffffff' });
     }
@@ -709,7 +715,7 @@ class Renderer {
       if (h.kind === 'charge') {
         // A ram's lane: lit from the squad all the way back to the ram, with bars racing down it.
         const near = z - h.zr;
-        const far = Math.max(z + 3, Math.min(62, h.owner ? h.owner.z : z + 12));
+        const far = Math.max(z + 3, Math.min(62, h.boss ? sim.boss.z : h.owner.z));
         const len = far - near;
         const zc = (far + near) / 2;
         this.glass.add(mid, 0.035, zc, w, 0.03, len, col, 0, 0.8, 0, 0, 0, 0, (0.2 + 0.35 * k) * blink);

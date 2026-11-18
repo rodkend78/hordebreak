@@ -69,7 +69,7 @@ function buildUI(root) {
       <h2 class="verdict small">Paused</h2>
       <button id="btn-resume" class="btn primary">Resume</button>
       <button id="btn-quit" class="btn">Leave battle</button>
-      <p class="keys">Steer with the mouse or A / D. Space calls the airstrike, P pauses, F toggles fullscreen.</p>
+      <p class="keys">Steer with the mouse or A / D. Click the road or press Space to call an airstrike. P pauses and F toggles fullscreen.</p>
     </div>
   </section>`;
 }
@@ -115,7 +115,7 @@ function renderHome(save, plan) {
   qs('#home-brief').textContent = walled
     ? 'This horde outguns your squad. Spend your coins in the armory before you march.'
     : boss
-    ? `${bossName(save.level)} waits at the end of the road. ${BOSS_TIPS[bossKind(save.level)]}`
+    ? `${bossName(save.level)} waits at the end of the road. ${save.level === 10 ? 'Move clear of the gold lane before it charges.' : BOSS_TIPS[bossKind(save.level)]}`
     : newcomer
     ? `New enemy: ${ENEMIES[newcomer].name}. ${ENEMY_TIPS[newcomer]}`
     : save.level === STRIKE_FROM

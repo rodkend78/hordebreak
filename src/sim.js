@@ -371,6 +371,13 @@ class Sim {
     let w = 0;
     for (const h of hz) {
       if (h.owner && h.owner.hp <= 0) continue; // the ram that marked this lane is dead: the mark goes with it
+      if (h.boss && h.kind === 'charge') {
+        if (this.boss.hp <= 0) continue;
+        if (this.boss.stun > 0) {
+          hz[w++] = h;
+          continue;
+        }
+      }
       h.t -= dt;
       if (h.t > 0) {
         hz[w++] = h;
@@ -412,6 +419,14 @@ class Sim {
         for (let i = 0; i < k; i++) this.bossMinion(b);
         this.emit({ t: 'hatch', x: b.x, z: b.z - 2 });
       }
+    } else if (this.L.n === 10) {
+      // Teach the beast's charge with one fixed lane and time to sidestep.
+      move = 'charge';
+      const center = Math.max(-ROAD_HALF + 1.5, Math.min(ROAD_HALF - 1.5, this.x));
+      const mark = { kind: 'charge', x0: center - 1.5, x1: center + 1.5,
+        s: this.p, zr: 2, t: 2, t0: 2, share: 0.18, min: 2, boss: true };
+      this.hazards.push(mark);
+      b.rush = { mark, lane: center, from: b.s, back: 0 };
     } else if (b.kind === 'beast') {
       move = pick(['charge', 'stampede', 'stampede', 'pincer']);
       if (move === 'charge') {
@@ -512,6 +527,26 @@ class Sim {
     if (!b.awake) {
       b.awake = true;
       this.emit({ t: 'boss' });
+    }
+    if (b.rush) {
+      if (b.stun > 0) {
+        b.stun = Math.max(0, b.stun - dt);
+        if (b.stun > 0) return;
+      }
+      // Line up, rush the marked lane, then fall back. The mark deals the hit.
+      const rush = b.rush;
+      const dx = rush.lane - b.x;
+      b.x += Math.sign(dx) * Math.min(Math.abs(dx), 9 * dt);
+      if (rush.mark.t > 0) {
+        const advance = Math.max(0, Math.min(1, 1 - (rush.mark.t - dt) / 0.6));
+        b.s = rush.from + (this.p + 1.5 - rush.from) * advance;
+      } else {
+        rush.back = Math.min(1, rush.back + dt / 0.9);
+        b.s = this.p + 1.5 + (rush.from - this.p - 1.5) * rush.back;
+        if (rush.back >= 1) b.rush = null;
+      }
+      b.z = b.s - this.p;
+      return;
     }
     if (b.stun > 0) b.stun -= dt;
     else if (this.bossHold) b.s -= this.L.boss.speed * dt;
@@ -714,14 +749,19 @@ class Sim {
     bl.length = w;
   }
 
+  countAfterGate(kind, val) {
+    if (kind === 'mul') return Math.min(MAX_COUNT, Math.round(this.count * val));
+    return Math.max(1, Math.min(MAX_COUNT, this.count + val));
+  }
+
   applyBonus(kind, val, x, z, fromCrate) {
     let text = '';
     if (kind === 'add' || kind === 'squad') {
       const before = this.count;
-      this.count = Math.max(1, Math.min(MAX_COUNT, this.count + val));
+      this.count = this.countAfterGate(kind, val);
       text = (val >= 0 ? '+' : '') + (this.count - before || val);
     } else if (kind === 'mul') {
-      this.count = Math.min(MAX_COUNT, Math.round(this.count * val));
+      this.count = this.countAfterGate(kind, val);
       text = '×' + val;
     } else if (kind === 'rate') {
       this.rateMul *= val;

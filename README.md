@@ -2,7 +2,8 @@
 
 A one-screen lane shooter for phones and desktop. Steer a squad down a road,
 pick gates to grow it, shoot through hordes, step off marked ground, call in
-airstrikes and bring down a boss every fifth level. Coins buy weapons, tougher
+airstrikes and bring down a boss every fifth level. The opening fork previews the squad size in your chosen lane.
+At level 10, Gatebreaker marks one lane at a time before charging. Coins buy weapons, tougher
 infantry and upgrades between battles.
 
 **Play it: https://rodkend78.github.io/hordebreak/**
@@ -20,7 +21,7 @@ libraries, no image or sound files. Open it in a browser to play.
 | Action | Touch | Mouse and keyboard |
 | --- | --- | --- |
 | Steer | Drag left and right | Move the mouse, or arrow keys / A and D |
-| Airstrike (level 3+, once charged) | Tap **Strike** | Space, or click **Strike** |
+| Airstrike (level 3+, once charged) | Tap **Strike** | Click the road, press Space, or click **Strike** |
 | Pause | Tap **II** | Esc or P |
 | Fullscreen | | F, or the button on the home screen |
 

@@ -88,9 +88,10 @@ const BOSS_KINDS = {
   queen: { r: 1.7, limit: 3.0, minion: 'whelp', names: ['The Brood Queen', 'Venomcrown', 'Mother of Spit', 'The Pale Clutch'] },
   beast: { r: 1.7, limit: 3.0, minion: 'grunt', names: ['Gatebreaker', 'Old Thunder', 'Ironhide', 'The Stampede'] },
 };
-// The golem alone up to level 50; after that the three take turns.
+// Gatebreaker makes an early appearance before the late-game boss rotation.
 function bossKind(n) {
   const tier = Math.floor(n / 5);
+  if (n === 10) return 'beast';
   return tier <= 10 ? 'golem' : ['queen', 'golem', 'beast'][(tier - 11) % 3];
 }
 
@@ -148,6 +149,7 @@ function bossName(n) {
   const kind = bossKind(n);
   const names = BOSS_KINDS[kind].names;
   const tier = Math.floor(n / 5);
+  if (n === 10) return names[0];
   // Golems keep their old order; the others count their own appearances.
   const i = kind === 'golem' ? tier - 1 + names.length * 8 : Math.floor((tier - 11) / 3);
   return names[i % names.length];

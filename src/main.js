@@ -97,6 +97,7 @@ function startBattle() {
   strikeReady = false;
   const newcomer = Object.keys(ENEMIES).find((k) => ENEMIES[k].from === sim.L.n && k !== 'grunt');
   if (!plan.verified) toast('Outgunned: upgrade first', 2200);
+  else if (sim.L.n === 10) toast('Gatebreaker — dodge the marked lane', 2400);
   else if (plan.level.boss) toast('Boss level', 1800);
   else if (newcomer) toast('New enemy: ' + ENEMIES[newcomer].name, 2400);
   else if (zoneOf(sim.L.n).first && sim.L.n > 1) toast('Entering ' + zoneOf(sim.L.n).title, 2400);
@@ -204,7 +205,7 @@ function frame(ms) {
     if (sim.strikeOn && sim.charge >= 1 && !strikeReady) {
       strikeReady = true;
       sound.play('ready');
-      if (!save.seenStrike) toast(finePointer.matches ? 'Airstrike ready: press Space' : 'Airstrike ready: tap Strike', 2600);
+      if (!save.seenStrike) toast(finePointer.matches ? 'Airstrike ready — click the road or press Space' : 'Airstrike ready: tap Strike', 2600);
     } else if (sim.charge < 1) strikeReady = false;
     if (hintTimer > 0) {
       hintTimer -= dt;
@@ -244,7 +245,11 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const mouse = { x: 0, active: false };
 let drag = null;
 stage.addEventListener('pointerdown', (e) => {
-  if (state !== 'play' || e.target.closest('button') || e.pointerType === 'mouse') return;
+  if (state !== 'play' || e.target.closest('button')) return;
+  if (e.pointerType === 'mouse') {
+    if (e.button === 0 && e.target === renderer.canvas) callStrike();
+    return;
+  }
   mouse.active = false;
   drag = { id: e.pointerId, x: e.clientX, start: sim.targetX };
   try {
@@ -256,6 +261,7 @@ stage.addEventListener('pointerdown', (e) => {
 });
 stage.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') {
+    if (state !== 'play' || e.target.closest('button')) return;
     mouse.x = e.clientX;
     mouse.active = true;
     if (state === 'play' && hintTimer > 0) hintTimer = Math.min(hintTimer, 0.6);
